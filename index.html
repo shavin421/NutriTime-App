@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTime - by Shavina</title>
+    <!-- Tailwind CSS for rapid modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins for that cute & modern aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for aesthetic icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #bae6fd 0%, #0284c7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(2, 132, 199, 0.15);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.1);
+        }
+
+        /* Hide scrollbar for aesthetic */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #0ea5e9;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #0ea5e9;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8 antialiased text-ocean-900 text-sm">
+
+    <!-- Mobile App Container -->
+    <main class="glass w-full max-w-[400px] h-[850px] max-h-[90vh] rounded-[2.5rem] overflow-hidden flex flex-col relative">
+        
+        <!-- App Header -->
+        <header class="px-6 pt-8 pb-4 shrink-0 z-10">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-full bg-ocean-100 flex items-center justify-center text-2xl border-2 border-white shadow-sm animate-float">
+                        🧜‍♀️
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight text-ocean-800">Hai, Shavina! ✨</h1>
+                        <p class="text-xs text-ocean-600 font-medium">Slay that healthy life 💅</p>
+                    </div>
+                </div>
+                <div class="bg-white/80 px-3 py-1.5 rounded-full flex items-center gap-1 shadow-sm border border-white">
+                    <span class="text-orange-500 text-lg">🔥</span>
+                    <span class="font-bold text-ocean-800 text-xs">12 Hari</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div id="main-content" class="flex-1 overflow-y-auto px-6 pb-24 space-y-6 scroll-smooth">
+            
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="space-y-6 animate-pop">
+                <!-- Daily Target Card -->
+                <div class="glass-card p-5 relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 text-8xl opacity-10">🌊</div>
+                    <h2 class="font-semibold text-ocean-800 mb-1">Target Kalori Hari Ini</h2>
+                    <p class="text-xs text-ocean-600 mb-4">Jangan sampai overthinking, apalagi overeating! 🤫</p>
+                    
+                    <div class="relative w-full h-4 bg-ocean-100 rounded-full overflow-hidden mb-2">
+                        <div id="calorie-progress" class="absolute top-0 left-0 h-full bg-gradient-to-r from-ocean-400 to-ocean-600 rounded-full transition-all duration-700 w-0"></div>
+                    </div>
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span id="calorie-consumed" class="text-ocean-700">0 kcal dimakan</span>
+                        <span id="calorie-left" class="text-ocean-500">2000 kcal sisa</span>
+                    </div>
+                </div>
+
+                <!-- Next Reminder Widget -->
+                <div class="glass-card p-4 flex items-center justify-between border-l-4 border-l-ocean-500">
+                    <div>
+                        <p class="text-xs text-ocean-500 font-medium mb-1">Pengingat Terdekat ⏰</p>
+                        <h3 id="next-reminder-text" class="font-bold text-ocean-800">Makan Siang (12:30)</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-ocean-100 flex items-center justify-center text-xl">
+                        🍱
+                    </div>
+                </div>
+                
+                <!-- Quick Log Button -->
+                <button onclick="switchTab('log')" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-ocean-600/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i class="ph ph-plus-circle text-xl"></i> Catat Mamam Sekarang
+                </button>
+            </div>
+
+            <!-- TAB 2: JADWAL (Reminders) -->
+            <div id="tab-jadwal" class="hidden space-y-4 animate-pop">
+                <div class="mb-2">
+                    <h2 class="font-bold text-xl text-ocean-800">Jadwal Ayang ✨</h2>
+                    <p class="text-xs text-ocean-600">Eh maksudnya jadwal makan. Biar ga telat makan bestie!</p>
+                </div>
+                
+                <div id="reminder-list" class="space-y-3">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: CATATAN (Food Logger) -->
+            <div id="tab-log" class="hidden space-y-5 animate-pop">
+                <div>
+                    <h2 class="font-bold text-xl text-ocean-800">Catatan Mamam 📝</h2>
+                    <p class="text-xs text-ocean-600">Spill dong hari ini makan apa aja?</p>
+                </div>
+
+                <!-- Add Food Form -->
+                <div class="glass-card p-4 space-y-3">
+                    <input type="text" id="food-name" placeholder="Nama makanan (Mochi, Boba...)" class="w-full bg-ocean-50 border border-ocean-200 text-ocean-800 rounded-xl px-4 py-2.5 outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-200 transition-all text-sm">
+                    
+                    <div class="flex gap-3">
+                        <input type="number" id="food-cal" placeholder="Kalori (kcal)" class="w-1/2 bg-ocean-50 border border-ocean-200 text-ocean-800 rounded-xl px-4 py-2.5 outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-200 transition-all text-sm">
+                        
+                        <select id="food-type" class="w-1/2 bg-ocean-50 border border-ocean-200 text-ocean-800 rounded-xl px-4 py-2.5 outline-none focus:border-ocean-500 focus:ring-2 focus:ring-ocean-200 transition-all text-sm appearance-none cursor-pointer">
+                            <option value="berat">🍱 Makan Berat</option>
+                            <option value="snack">🧋 Snack / Ngemil</option>
+                        </select>
+                    </div>
+
+                    <button onclick="addFood()" class="w-full bg-ocean-500 hover:bg-ocean-600 text-white font-semibold py-2.5 rounded-xl shadow-md transition-all active:scale-95">
+                        Simpan ✨
+                    </button>
+                </div>
+
+                <!-- Eaten List -->
+                <div>
+                    <h3 class="font-semibold text-ocean-800 mb-3 text-sm flex items-center justify-between">
+                        <span>Hari Ini Masuk Perut:</span>
+                        <button onclick="clearFoods()" class="text-xs text-red-400 hover:text-red-500">Reset</button>
+                    </h3>
+                    <div id="food-list" class="space-y-3">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Navigation (Aesthetic Gen Z style) -->
+        <nav class="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-white p-2 flex justify-between z-20">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex-1 flex flex-col items-center p-2 rounded-xl text-ocean-500 bg-ocean-50 transition-all">
+                <i class="ph-fill ph-house text-2xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Home</span>
+            </button>
+            <button onclick="switchTab('jadwal')" id="nav-jadwal" class="nav-btn flex-1 flex flex-col items-center p-2 rounded-xl text-ocean-300 hover:text-ocean-500 transition-all">
+                <i class="ph-fill ph-alarm text-2xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Jadwal</span>
+            </button>
+            <button onclick="switchTab('log')" id="nav-log" class="nav-btn flex-1 flex flex-col items-center p-2 rounded-xl text-ocean-300 hover:text-ocean-500 transition-all">
+                <i class="ph-fill ph-notebook text-2xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Catatan</span>
+            </button>
+        </nav>
+
+        <!-- Custom Notification Modal (Canggih & Gemas) -->
+        <div id="notif-modal" class="absolute inset-0 bg-ocean-900/40 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-6 opacity-0 transition-opacity duration-300">
+            <div class="bg-white rounded-[2rem] p-6 w-full text-center shadow-2xl transform scale-90 transition-transform duration-300 shadow-ocean-500/20 relative" id="notif-card">
+                <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-6xl drop-shadow-md animate-bounce" id="notif-emoji">
+                    🍱
+                </div>
+                <h3 class="font-bold text-xl text-ocean-800 mt-6 mb-2" id="notif-title">Waktunya Makan Siang!</h3>
+                <p class="text-sm text-ocean-600 mb-6" id="notif-desc">Shavina bestie, stop dulu nugas/scroll TikTok-nya. Perut kamu butuh asupan nih! 🌊💙</p>
+                
+                <div class="flex gap-3">
+                    <button onclick="closeNotif()" class="flex-1 bg-ocean-100 text-ocean-700 font-semibold py-3 rounded-xl active:scale-95 transition-all">Nanti duls</button>
+                    <button onclick="acceptNotif()" class="flex-1 bg-ocean-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-ocean-500/30 active:scale-95 transition-all">Otw Mamam 🏃‍♀️</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- App Logic -->
+    <script>
+        // State Management
+        const TARGET_CALORIES = 2000;
+        let foods = JSON.parse(localStorage.getItem('shavina_foods')) || [];
+        
+        // Default Reminders
+        let defaultReminders = [
+            { id: 1, name: "Sarapan Pagi", time: "07:30", type: "berat", icon: "🥞", active: true, message: "Morning Shavina! Jangan lupa sarapan biar kuat ngadepin kenyataan hari ini ✨" },
+            { id: 2, name: "Snack Time Pagi", time: "10:00", type: "snack", icon: "🍎", active: true, message: "Ngemil sehat dulu yuk bestie, biar fokus terus!" },
+            { id: 3, name: "Makan Siang", time: "12:30", type: "berat", icon: "🍱", active: true, message: "Break duluuu! Waktunya isi energi buat lanjutin hari 🌊" },
+            { id: 4, name: "Snack Sore (Boba maybe?)", time: "15:30", type: "snack", icon: "🧋", active: true, message: "Sore-sore gini enaknya ngemil yang gemas-gemas! Tapi inget kalori ya 😉" },
+            { id: 5, name: "Makan Malam", time: "19:00", type: "berat", icon: "🥗", active: true, message: "Dinner time! Usahain yang ringan-ringan aja ya cantikk 💙" }
+        ];
+        
+        let reminders = JSON.parse(localStorage.getItem('shavina_reminders')) || defaultReminders;
+        let lastNotifiedTime = "";
+
+        // Initialization
+        window.onload = () => {
+            updateDashboard();
+            renderFoods();
+            renderReminders();
+            startClock();
+        };
+
+        // Tab Navigation Logic
+        function switchTab(tabId) {
+            // Hide all tabs
+            ['dashboard', 'jadwal', 'log'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('bg-ocean-50', 'text-ocean-500');
+                document.getElementById(`nav-${id}`).classList.add('text-ocean-300');
+            });
+
+            // Show selected tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabId}`).classList.remove('text-ocean-300');
+            document.getElementById(`nav-${tabId}`).classList.add('bg-ocean-50', 'text-ocean-500');
+        }
+
+        // --- CORE LOGIC: FOOD & CALORIES ---
+
+        function addFood() {
+            const nameInput = document.getElementById('food-name');
+            const calInput = document.getElementById('food-cal');
+            const typeInput = document.getElementById('food-type');
+
+            if(!nameInput.value || !calInput.value) {
+                alert("Isi dulu dong bestie nama sama kalorinya! 🥺");
+                return;
+            }
+
+            const newFood = {
+                id: Date.now(),
+                name: nameInput.value,
+                calories: parseInt(calInput.value),
+                type: typeInput.value,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+
+            foods.unshift(newFood); // add to top
+            saveFoods();
+            
+            // Reset inputs
+            nameInput.value = '';
+            calInput.value = '';
+            
+            renderFoods();
+            updateDashboard();
+
+            // Small feedback animation
+            const btn = event.currentTarget;
+            btn.innerHTML = "Tercatat! ✔️";
+            btn.classList.replace('bg-ocean-500', 'bg-green-500');
+            setTimeout(() => {
+                btn.innerHTML = "Simpan ✨";
+                btn.classList.replace('bg-green-500', 'bg-ocean-500');
+            }, 1500);
+        }
+
+        function clearFoods() {
+            if(confirm("Yakin mau hapus semua catatan hari ini? 🥺")) {
+                foods = [];
+                saveFoods();
+                renderFoods();
+                updateDashboard();
+            }
+        }
+
+        function saveFoods() {
+            localStorage.setItem('shavina_foods', JSON.stringify(foods));
+        }
+
+        function renderFoods() {
+            const list = document.getElementById('food-list');
+            if(foods.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 text-ocean-400">
+                        <i class="ph ph-empty text-4xl mb-2"></i>
+                        <p class="text-xs">Belum ada makanan yang dicatat hari ini.<br>Masa puasa sih bestie?</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = foods.map(food => `
+                <div class="glass-card p-3 flex justify-between items-center animate-pop">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-ocean-50 flex items-center justify-center text-lg">
+                            ${food.type === 'berat' ? '🍱' : '🧋'}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-ocean-800 text-sm">${food.name}</h4>
+                            <p class="text-[10px] text-ocean-500">${food.time} • ${food.type === 'berat' ? 'Makan Besar' : 'Snack'}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-ocean-600">${food.calories}</span>
+                        <span class="text-[10px] text-ocean-400">kcal</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDashboard() {
+            const totalConsumed = foods.reduce((sum, food) => sum + food.calories, 0);
+            const remaining = Math.max(TARGET_CALORIES - totalConsumed, 0);
+            const percentage = Math.min((totalConsumed / TARGET_CALORIES) * 100, 100);
+
+            document.getElementById('calorie-consumed').innerText = `${totalConsumed} kcal masuk`;
+            document.getElementById('calorie-left').innerText = `${remaining} kcal sisa`;
+            document.getElementById('calorie-progress').style.width = `${percentage}%`;
+
+            // Change color if almost over limit
+            const bar = document.getElementById('calorie-progress');
+            if(percentage > 90) {
+                bar.classList.replace('from-ocean-400', 'from-red-400');
+                bar.classList.replace('to-ocean-600', 'to-red-500');
+            } else {
+                bar.classList.replace('from-red-400', 'from-ocean-400');
+                bar.classList.replace('to-red-500', 'to-ocean-600');
+            }
+        }
+
+        // --- CORE LOGIC: REMINDERS & SCHEDULING ---
+
+        function renderReminders() {
+            const list = document.getElementById('reminder-list');
+            list.innerHTML = reminders.map((rem, index) => `
+                <div class="glass-card p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-ocean-100 flex items-center justify-center text-xl shadow-inner">
+                            ${rem.icon}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-ocean-800 text-sm">${rem.name}</h4>
+                            <input type="time" value="${rem.time}" onchange="updateReminderTime(${index}, this.value)" class="text-xs bg-transparent text-ocean-600 font-medium outline-none cursor-pointer border-b border-ocean-200 focus:border-ocean-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Toggle Switch -->
+                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" id="toggle-${index}" ${rem.active ? 'checked' : ''} onchange="toggleReminder(${index})" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-ocean-200 appearance-none cursor-pointer z-10 top-0 transition-all duration-300"/>
+                        <label for="toggle-${index}" class="toggle-label block overflow-hidden h-5 rounded-full bg-ocean-200 cursor-pointer transition-colors duration-300"></label>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateNextReminderInfo();
+        }
+
+        function updateReminderTime(index, newTime) {
+            reminders[index].time = newTime;
+            saveReminders();
+            updateNextReminderInfo();
+        }
+
+        function toggleReminder(index) {
+            reminders[index].active = !reminders[index].active;
+            saveReminders();
+            updateNextReminderInfo();
+        }
+
+        function saveReminders() {
+            localStorage.setItem('shavina_reminders', JSON.stringify(reminders));
+        }
+
+        function updateNextReminderInfo() {
+            const now = new Date();
+            const currentMins = now.getHours() * 60 + now.getMinutes();
+            
+            // Find next active reminder
+            let nextRem = null;
+            let minDiff = Infinity;
+
+            reminders.filter(r => r.active).forEach(rem => {
+                const [h, m] = rem.time.split(':').map(Number);
+                const remMins = h * 60 + m;
+                
+                let diff = remMins - currentMins;
+                // If time already passed today, consider it for tomorrow
+                if(diff <= 0) diff += 24 * 60; 
+
+                if(diff < minDiff) {
+                    minDiff = diff;
+                    nextRem = rem;
+                }
+            });
+
+            const nextText = document.getElementById('next-reminder-text');
+            if(nextRem) {
+                nextText.innerText = `${nextRem.name} (${nextRem.time})`;
+            } else {
+                nextText.innerText = "Semua alarm mati 😴";
+            }
+        }
+
+        // --- BACKGROUND CLOCK & NOTIFICATION ENGINE ---
+
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
+                
+                // Prevent multiple notifications in the same minute
+                if(timeString === lastNotifiedTime) return;
+
+                const triggeredReminder = reminders.find(r => r.active && r.time === timeString);
+                
+                if(triggeredReminder) {
+                    showCustomNotification(triggeredReminder);
+                    lastNotifiedTime = timeString;
+                }
+            }, 10000); // Check every 10 seconds
+        }
+
+        function showCustomNotification(reminder) {
+            const modal = document.getElementById('notif-modal');
+            const card = document.getElementById('notif-card');
+            
+            document.getElementById('notif-emoji').innerText = reminder.icon;
+            document.getElementById('notif-title').innerText = `Waktunya ${reminder.name}!`;
+            document.getElementById('notif-desc').innerText = reminder.message;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Trigger animation
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                card.classList.remove('scale-90');
+                card.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeNotif() {
+            const modal = document.getElementById('notif-modal');
+            const card = document.getElementById('notif-card');
+            
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-90');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function acceptNotif() {
+            closeNotif();
+            setTimeout(() => {
+                switchTab('log'); // Redirect to log food
+            }, 350);
+        }
+
+    </script>
+</body>
+</html>
